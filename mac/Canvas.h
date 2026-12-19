@@ -1,5 +1,5 @@
 #pragma once
-#import "Editor.h"
+#import "../native/Editor.h"
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 
 NSColor *SatColor(unsigned index);

@@ -1,0 +1,62 @@
+name: Windows
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, windows]
+    paths:
+      - .github/workflows/windows.yml
+      - Cargo.*
+      - build.rs
+      - native/**
+      - src/**
+      - win/**
+      - ThirdPartyNotices.txt
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    env:
+      RUSTFLAGS: -Ctarget-feature=+crt-static
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build native x64 and test the Rust editor
+        shell: cmd
+        run: |
+          for /f "usebackq tokens=*" %%I in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VSROOT=%%I"
+          call "%VSROOT%\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
+          rustc --version
+          cargo fmt --check || exit /b 1
+          cargo test --locked || exit /b 1
+          cargo clippy --locked --all-targets -- -D warnings || exit /b 1
+          cargo build --locked --release || exit /b 1
+          dumpbin /dependents target\release\satto.exe
+      - name: Run the packaged executable with a synthetic desktop
+        shell: pwsh
+        run: |
+          New-Item -Type Directory -Path package, verify | Out-Null
+          Copy-Item target/release/satto.exe package/Satto.exe
+          Copy-Item ThirdPartyNotices.txt package
+          Compress-Archive -Path package/* -DestinationPath SattoWindowsX64.zip
+          Expand-Archive -Path SattoWindowsX64.zip -DestinationPath verify
+          $process = Start-Process ./verify/Satto.exe -ArgumentList '--smoke-test','--ci-clipboard' -PassThru
+          if (!$process.WaitForExit(30000)) { throw 'Smoke test timed out' }
+          if ($process.ExitCode -ne 0) {
+            if (Test-Path SattoCheck/log.txt) { Get-Content SattoCheck/log.txt }
+            throw "Windows test exited with $($process.ExitCode)"
+          }
+          Get-FileHash -Algorithm SHA256 SattoWindowsX64.zip,verify/Satto.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SattoWindows
+          retention-days: 7
+          if-no-files-found: error
+          path: |
+            SattoWindowsX64.zip
+            SattoCheck/WindowsPreview.png
+            SattoCheck/WindowsOutput.png

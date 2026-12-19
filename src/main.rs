@@ -1,18 +1,22 @@
-#[cfg(target_os = "macos")]
+#![cfg_attr(windows, windows_subsystem = "windows")]
+
+#[cfg(any(target_os = "macos", windows))]
 mod bridge;
 mod editor;
 mod geometry;
 mod pixels;
+#[cfg(any(windows, test))]
+mod win_pixels;
 
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", windows))]
 fn main() {
     unsafe extern "C" {
         fn satto_run() -> i32;
     }
-    // AppKit owns the main thread and dispatches the editor's events on it.
+    // The native message loop owns the editor and dispatches its events.
     std::process::exit(unsafe { satto_run() });
 }
-#[cfg(not(target_os = "macos"))]
+#[cfg(not(any(target_os = "macos", windows)))]
 fn main() {
-    eprintln!("Satto requires macOS 26 or newer");
+    eprintln!("Satto requires macOS or Windows");
 }

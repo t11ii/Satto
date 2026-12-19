@@ -1,5 +1,5 @@
-Satto 0.1.0
-Third-party notices for Rust dependencies (macOS arm64)
+Satto 0.2.0
+Third-party notices for Rust dependencies (macOS arm64 and Windows x64)
 
 ========================================================================
 

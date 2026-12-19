@@ -1,4 +1,4 @@
-//! C ABI used by mac/*.m. The canvas owns one non-null Editor, exclusively on
+//! C ABI shared by the AppKit and Win32 front ends. The canvas owns one Editor on
 //! the main thread. Mark views borrow its data for a synchronous callback.
 //! PNG encoding on the worker thread only receives a detached bitmap.
 use crate::{
@@ -169,4 +169,35 @@ unsafe extern "C" fn ed_encode(rgba: *const u8, w: u32, h: u32) -> Bytes {
 #[unsafe(no_mangle)]
 unsafe extern "C" fn ed_free_png(ptr: *mut u8, len: usize) {
     drop(unsafe { Box::from_raw(std::ptr::slice_from_raw_parts_mut(ptr, len)) })
+}
+
+#[cfg(windows)]
+#[unsafe(no_mangle)]
+unsafe extern "C" fn ed_mosaic(
+    doc: &Editor,
+    src: *const u8,
+    dst: *mut u8,
+    w: u32,
+    h: u32,
+    dirty: Rect,
+) {
+    // Distinct 32-bpp DIBs, kept alive for the duration of the synchronous render.
+    let n = w as usize * h as usize * 4;
+    crate::win_pixels::mosaic(
+        doc,
+        unsafe { slice::from_raw_parts(src, n) },
+        unsafe { slice::from_raw_parts_mut(dst, n) },
+        w as usize,
+        h as usize,
+        dirty,
+    )
+}
+
+#[cfg(windows)]
+#[unsafe(no_mangle)]
+unsafe extern "C" fn ed_encode_bgra(bgra: *const u8, w: u32, h: u32) -> Bytes {
+    let rgba = crate::win_pixels::rgba(unsafe {
+        slice::from_raw_parts(bgra, w as usize * h as usize * 4)
+    });
+    unsafe { ed_encode(rgba.as_ptr(), w, h) }
 }

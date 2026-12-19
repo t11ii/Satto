@@ -1,5 +1,7 @@
 /target/
 /Satto.app/
+/SattoCheck/
+/dist/
 .DS_Store
 
 # Local planning documents

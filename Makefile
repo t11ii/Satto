@@ -5,7 +5,7 @@ MAC := $(APP)/Contents/MacOS
 RES := $(APP)/Contents/Resources
 BIN := $(MAC)/Satto
 ICON := target/Satto.icns
-SOURCES := $(wildcard src/*.rs mac/*.m mac/*.h) build.rs Cargo.toml Cargo.lock
+SOURCES := $(wildcard src/*.rs mac/*.m mac/*.h native/*.h) build.rs Cargo.toml Cargo.lock
 
 .PHONY: all check test smoke run verify
 all: $(BIN)
