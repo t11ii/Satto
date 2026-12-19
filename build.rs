@@ -143,7 +143,7 @@ fn windows() {
     }
     for lib in [
         "user32", "gdi32", "gdiplus", "comdlg32", "ole32", "shell32", "uuid", "advapi32",
-        "shlwapi", "dwmapi", "imm32",
+        "shlwapi", "dwmapi",
     ] {
         println!(
             "cargo:rustc-link-arg={}",

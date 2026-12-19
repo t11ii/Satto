@@ -22,7 +22,7 @@ jobs:
     env:
       RUSTFLAGS: -Ctarget-feature=+crt-static
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Build native x64 and test the Rust editor
@@ -36,7 +36,7 @@ jobs:
           cargo clippy --locked --all-targets -- -D warnings || exit /b 1
           cargo build --locked --release || exit /b 1
           dumpbin /dependents target\release\satto.exe
-      - name: Run the packaged executable with a synthetic desktop
+      - name: Verify the packaged editor, clipboard, desktop capture and Escape
         shell: pwsh
         run: |
           New-Item -Type Directory -Path package, verify | Out-Null
@@ -44,14 +44,31 @@ jobs:
           Copy-Item ThirdPartyNotices.txt package
           Compress-Archive -Path package/* -DestinationPath SattoWindowsX64.zip
           Expand-Archive -Path SattoWindowsX64.zip -DestinationPath verify
-          $process = Start-Process ./verify/Satto.exe -ArgumentList '--smoke-test','--ci-clipboard' -PassThru
+          $process = Start-Process ./verify/Satto.exe -ArgumentList '--smoke-test','--ci-desktop' -PassThru
           if (!$process.WaitForExit(30000)) { throw 'Smoke test timed out' }
           if ($process.ExitCode -ne 0) {
             if (Test-Path SattoCheck/log.txt) { Get-Content SattoCheck/log.txt }
             throw "Windows test exited with $($process.ExitCode)"
           }
           Get-FileHash -Algorithm SHA256 SattoWindowsX64.zip,verify/Satto.exe
-      - uses: actions/upload-artifact@v4
+      - name: Measure an idle tray instance
+        shell: pwsh
+        run: |
+          $app = Start-Process ./verify/Satto.exe -PassThru
+          try {
+            Start-Sleep -Seconds 5
+            $app.Refresh()
+            if ($app.HasExited) { throw 'Satto exited on startup' }
+            $before = $app.TotalProcessorTime
+            Start-Sleep -Seconds 10
+            $app.Refresh()
+            if ($app.HasExited) { throw 'Satto exited while idle' }
+            $cpu = ($app.TotalProcessorTime - $before).TotalMilliseconds
+            Write-Output "Idle for 10 s. CPU ms $cpu, working set bytes $($app.WorkingSet64), private bytes $($app.PrivateMemorySize64)"
+          } finally {
+            if (!$app.HasExited) { $app.Kill() }
+          }
+      - uses: actions/upload-artifact@v6
         with:
           name: SattoWindows
           retention-days: 7

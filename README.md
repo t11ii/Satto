@@ -1,27 +1,41 @@
 # Satto
 
-RustとAppKitで作ったmacOS用スクリーンキャプチャ・注釈アプリ。**⌘⇧2** で範囲を選び、矢印を引いて **Enter** でコピーできる。メニューバーのカメラからも操作できる。
+WindowsとmacOSで使える、Rust製のスクリーンキャプチャ・注釈アプリ。範囲を囲み、矢印を引いて **Enter** でコピー。画像を保存せずにチャットや資料に貼り付けられる。
 
-[最新版をダウンロード](https://github.com/t11ii/Satto/releases/latest)　[編集画面の例](./SattoPreview.png)
+[最新版をダウンロード](https://github.com/t11ii/Satto/releases/latest)　[Windows版の編集画面](./SattoWindows.png)　[Mac版の編集画面](./SattoPreview.png)
 
-## インストール
-
-配布版は **Appleシリコン搭載Mac、macOS 26以降** に対応。`SattoMacArm64.zip` を展開し、`Satto.app` を「アプリケーション」フォルダに移す。同じ版をすでに使っている場合、再インストールは不要。
-
-個人利用向けのアドホック署名で、Appleの公証は受けていない。ダウンロードしたアプリの起動をmacOSが制限する場合は、下記の手順でソースからビルドできる。ログイン時の自動起動は設定しない。
+| 対象 | 配布ファイル | 撮影 | 貼り付け |
+| --- | --- | --- | --- |
+| Windows 11 x64 | `SattoWindowsX64.zip` | **Ctrl + Shift + 2** | Ctrl + V |
+| macOS 26以降、Appleシリコン | `SattoMacArm64.zip` | **⌘⇧2** | ⌘V |
 
 ## 最初の1枚
 
-1. Finderで `Satto.app` を開く。Dockには常駐せず、メニューバーにカメラが出る。
-2. 撮りたい画面にポインタを置き、**⌘⇧2** を押す。初回はmacOSの画面収録の許可が必要。システム設定の「プライバシーとセキュリティ」からSattoを許可し、求められたら開き直す。メニューからも設定を開ける。
+1. ZIPを展開して、下記の手順でアプリを起動する。
+2. 撮りたいディスプレイにポインタを置き、撮影キーを押す。
 3. 1回目のドラッグで範囲を囲む。2回目で指したい場所に向けて矢印を引く。
-4. **Enter** で画像をコピーして終了。元のアプリで **⌘V** を押す。貼り付けや送信は自動で行わない。
+4. **Enter** で選択範囲をコピーして編集を閉じる。元のアプリに貼り付ける。貼り付けや送信は自動で行わない。
 
-画面収録を許可する前でも、メニューの「サンプルで試す」と「クリップボードの画像を編集」を利用できる。ショートカットが競合した場合は、メニューから ⌥⌘2 または ⌃⌥2 に変更するか「なし」を選ぶ。
+どちらのOSでもメニューの「サンプルで試す」から撮影せずに練習できる。「クリップボードの画像を編集」にも対応。ログイン時の自動起動は設定しない。
 
-![テスト画像を使った実際の編集ビュー](./SattoPreview.png)
+![Windows版で範囲を選び、矢印を引いたところ。画像はテスト用のグラフ](./SattoWindows.png)
+
+### Windows
+
+- **Satto.exe** を起動する。インストーラーは不要。通知領域のアイコンを左クリックすると撮影、右クリックするとメニューが開く。アイコンが隠れている場合はタスクバーの「∧」を確認する。
+- キーが競合する場合は「撮影ショートカット」で Ctrl + Alt + 2、Ctrl + Shift + F2、または「なし」を選べる。色、太さ、ショートカットだけを `HKEY_CURRENT_USER\Software\Satto` に保存する。
+- 配布版はコード署名なし。初回起動時にWindowsが警告する場合がある。更新時は通知領域で「Sattoを終了」を選んでからファイルを差し替える。
+- 小さいクリップボード画像でツールバーが収まらない場合は、下表のキーボード操作が使える。
+
+### macOS
+
+- `Satto.app` を「アプリケーション」フォルダに移し、Finderで開く。Dockには常駐せず、メニューバーにカメラが出る。撮影キーは ⌥⌘2 または ⌃⌥2 に変更するか「なし」を選べる。
+- 初めて撮影するときは、システム設定の「プライバシーとセキュリティ」でSattoに画面収録を許可し、求められたら開き直す。メニューからも設定を開ける。
+- 個人利用向けのアドホック署名で、Appleの公証は受けていない。ダウンロードしたアプリの起動をmacOSが制限する場合は、下記の手順でソースからビルドできる。
 
 ## 主な操作
+
+表中の **⌘** はWindowsでは **Ctrl**、**⇧** はShiftに読み替える。
 
 | キー・操作 | 動作 |
 | --- | --- |
@@ -45,16 +59,37 @@ RustとAppKitで作ったmacOS用スクリーンキャプチャ・注釈アプ�
 
 ## 画像の扱い
 
-- ショートカットまたはメニューで撮影を指示したときだけ、ポインタがあるディスプレイを1枚取得する。画面をまたぐ範囲指定には未対応。表示された原画の画素数を保って切り出す。書き出しはSDR・sRGB。
+- ショートカットまたはメニューで撮影を指示したときだけ、ポインタがあるディスプレイを1枚取得する。画面をまたぐ範囲指定には未対応。表示された原画の画素数を保って切り出す。書き出しはSDR・sRGB。WindowsではHDR画面で色が異なったり、保護されたコンテンツが写らなかったりする場合がある。
 - 撮影履歴、画像の自動保存、アップロード機能は持たない。クリップボード画像はメニューから読み込みを選んだときだけ読む。
-- 黒塗りはほかの注釈より後に処理し、PNG圧縮前に対象画素を黒で上書きする。モザイクは見た目の加工。コピー時はmacOSの `currentHostOnly` を指定する。クリップボードのローカル履歴や貼り付け先による保存は別途起こり得る。
+- 黒塗りはほかの注釈より後に処理し、PNG圧縮前に対象画素を黒で上書きする。モザイクは見た目の加工。コピー時には端末間の同期を抑えるため、Windowsは `CanUploadToCloudClipboard` に0、macOSは `currentHostOnly` を指定する。クリップボードのローカル履歴や貼り付け先による保存は別途起こり得る。
 
 ## 実装とビルド
 
 - `src/editor.rs` はRustの編集状態、当たり判定、差分履歴、操作の取消を担当。`src/geometry.rs` は座標変換、矢印と選択枠の形状、`src/pixels.rs` は黒塗りの最終処理とPNG圧縮を担当。
-- `src/bridge.rs` と `mac/Editor.h` がRustとObjective-Cの境界。AppKit、ScreenCaptureKit、Core Graphicsへの接続と描画は `mac/` にある。macOS 26の [SCScreenshotManager](https://developer.apple.com/documentation/screencapturekit/scscreenshotmanager) を利用。Mac専用に絞り、当初設計のWindows版と旧macOS向けの互換処理は含めていない。
-- Rust、macOS 26 SDKを含むCommand Line Tools、makeを使用。`make all` でこのフォルダに `Satto.app` ができる。ビルド更新でOSが画面収録の再許可を求める場合がある。
-- Rustの依存ライブラリとライセンスは [ThirdPartyNotices.txt](./ThirdPartyNotices.txt) を参照。
+- `src/bridge.rs` と `native/Editor.h` がRustと各OSの境界。Windowsの画素変換とモザイクは `src/win_pixels.rs` にある。依存ライブラリのライセンスは [ThirdPartyNotices.txt](./ThirdPartyNotices.txt) を参照。
+
+### Windows 11 x64
+
+Win32のメッセージループで待機し、撮影指示があったときだけ `BitBlt` で1画面を取得する。DPIはPer-Monitor V2。C++17とGDI+で表示・描画し、選択枠と操作ボタンを除いて再描画した後、Rustで黒塗りを確定する。PNGとCF_DIBV5は同じ画素から生成。ドラッグにはOLEの仮想PNGファイルも使う。
+
+RustのMSVC版、Visual StudioのC++ビルドツールとWindows SDKを用意し、x64 Native Tools Command Promptで実行する。
+
+```bat
+set RUSTFLAGS=-Ctarget-feature=+crt-static
+cargo test --locked
+cargo build --release --locked
+start /wait "" target\release\satto.exe --smoke-test
+```
+
+通常の `--smoke-test` は合成した画像で編集と出力を検査し、`SattoCheck` にPNGを書き出す。デスクトップもシステムのクリップボードも使用しない。GitHub Actionsの使い捨てWindows環境でのみ `--ci-desktop` を追加し、合成画像のコピーと読み戻し、キーの登録、撮影開始、Escによる破棄を検査する。撮影したデスクトップは保存しない。
+
+Macからも、MinGW-w64とRustの `x86_64-pc-windows-gnu` ターゲットがあれば `cargo build --release --locked --target x86_64-pc-windows-gnu` でビルドできる。
+
+### macOS
+
+AppKit、ScreenCaptureKit、Core Graphicsへの接続と描画は `mac/` にある。macOS 26の [SCScreenshotManager](https://developer.apple.com/documentation/screencapturekit/scscreenshotmanager) を利用。
+
+Rust、macOS 26 SDKを含むCommand Line Tools、makeを使用。`make all` でこのフォルダに `Satto.app` ができる。ビルド更新でOSが画面収録の再許可を求める場合がある。
 
 ```sh
 make all
@@ -65,7 +100,7 @@ make run
 
 更新時は動作中の旧版をメニューから終了してから再起動する。`make check` はRustのテスト、整形とClippy、Objective-Cの警告検査を実行。`make smoke` はログインしているMacのAppKitとテスト専用のペーストボードを使い、サンプル画像だけを `target/check/` に書き出す。`make verify` は両方の検査とバンドルの署名確認を実行する。
 
-## 検証メモ
+## Mac版 v0.1.0 の検証メモ
 
 このMac（Apple M5、macOS 26.5.1）でのローカル測定。2026年12月19日。
 
