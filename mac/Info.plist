@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key><string>local.tiida.Satto</string>
+    <key>CFBundleName</key><string>Satto</string>
+    <key>CFBundleDisplayName</key><string>Satto</string>
+    <key>CFBundleExecutable</key><string>Satto</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleVersion</key><string>1</string>
+    <key>CFBundleShortVersionString</key><string>0.1.0</string>
+    <key>CFBundleDevelopmentRegion</key><string>ja</string>
+    <key>CFBundleIconFile</key><string>Satto.icns</string>
+    <key>LSMinimumSystemVersion</key><string>26.0</string>
+    <key>LSUIElement</key><true/>
+    <key>LSMultipleInstancesProhibited</key><true/>
+    <key>NSScreenCaptureUsageDescription</key><string>指定した画面を1枚撮影し、範囲の切り抜きと注釈に使います。</string>
+    <key>NSHighResolutionCapable</key><true/>
+</dict>
+</plist>

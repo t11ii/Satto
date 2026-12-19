@@ -1,0 +1,7 @@
+/target/
+/Satto.app/
+.DS_Store
+
+# Local planning documents
+/CaptureDesign.html
+/CaptureSpec.md

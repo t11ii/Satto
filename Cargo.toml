@@ -1,0 +1,14 @@
+[package]
+name = "satto"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+png = "0.18.1"
+
+[profile.release]
+strip = true
+codegen-units = 1
+panic = "abort"
+lto = true
